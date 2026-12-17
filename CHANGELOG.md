@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Requires `robot_lab` 0.6.3 or newer (adds the `RobotLab::Delegate` tool and binds each tool in a robot's `local_tools` to that robot on every run).
+
 ### Fixed
 - **`Cyborg#spawn` no longer raises `NameError`.** The shared `BusMessaging#spawn`
   copies the spawner's model/provider onto the new robot, and a human has neither.

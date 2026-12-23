@@ -12,6 +12,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Requires `robot_lab` 0.6.3 or newer (adds the `RobotLab::Delegate` tool and binds each tool in a robot's `local_tools` to that robot on every run).
 
 ### Fixed
+- **A failed inbound task is logged with RobotLab's logger.** It was printed with
+  `Kernel#warn`, which is silent when Ruby warnings are off (`RUBYOPT=-W0`).
 - **`Cyborg#spawn` no longer raises `NameError`.** The shared `BusMessaging#spawn`
   copies the spawner's model/provider onto the new robot, and a human has neither.
   `Cyborg#inherited_llm_settings` now returns `{}`, so a spawned robot runs on the

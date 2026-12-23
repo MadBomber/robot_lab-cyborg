@@ -481,7 +481,7 @@ module RobotLab
         send_reply(to: message.from, content: answer, in_reply_to: message.key) if @auto_reply && @bus && answer
         @on_task&.call(message, answer)
       rescue StandardError => e
-        warn "[Cyborg #{@name}] inbound task failed: #{e.class}: #{e.message}"
+        RobotLab.config.logger.warn("Cyborg #{@name}: inbound task failed: #{e.class}: #{e.message}")
       end
     end
 

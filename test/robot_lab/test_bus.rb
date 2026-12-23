@@ -56,6 +56,24 @@ module RobotLab
       assert_equal %w[alice done], seen.first
     end
 
+    def test_a_failed_inbound_task_is_logged
+      log      = StringIO.new
+      original = RobotLab.config.logger
+      RobotLab.config.logger = Logger.new(log)
+
+      bus   = TypedBus::MessageBus.new
+      alice = RobotLab::Cyborg.new(name: "alice", bus: bus, channel: Scripted.new)
+      bob   = RobotLab::Cyborg.new(name: "bob",   bus: bus, channel: Scripted.new(["done"]))
+      bob.on_task { |_msg, _answer| raise "disk full" }
+
+      alice.assign(to: :bob, task: "Do the thing")
+
+      wait_until { log.string.include?("inbound task failed") }
+      assert_includes log.string, "Cyborg bob: inbound task failed: RuntimeError: disk full"
+    ensure
+      RobotLab.config.logger = original
+    end
+
     def test_assign_without_a_bus_raises
       lonely = RobotLab::Cyborg.new(name: "lonely", channel: Scripted.new)
       assert_raises(RobotLab::BusError) { lonely.assign(to: :nobody, task: "hi") }

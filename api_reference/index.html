@@ -25,7 +25,7 @@
       
       
       <link rel="icon" href="../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -55,7 +55,7 @@
       
     
     
-    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -2323,7 +2323,7 @@
 <p><code>RobotLab::Cyborg::VERSION</code> (<code>String</code>) is the gem version.</p>
 <h3 id="network-member-interface">Network Member Interface<a class="headerlink" href="#network-member-interface" title="Permanent link">&para;</a></h3>
 <h4 id="callresult-simpleflowresult"><code>call(result) → SimpleFlow::Result</code><a class="headerlink" href="#callresult-simpleflowresult" title="Permanent link">&para;</a></h4>
-<p>The <code>SimpleFlow</code> step contract — invoked by the network when a pipeline reaches this peer's task. Extracts the message and shared memory from <code>result</code>, calls <code>#run</code>, and threads the resulting <code>RobotResult</code> back into the pipeline. Exceptions are caught and turned into an error-shaped <code>RobotResult</code> rather than raised.</p>
+<p>The <code>SimpleFlow</code> step contract — invoked by the network when a pipeline reaches this peer's task. Extracts the message and shared memory from <code>result</code>, calls <code>#run</code>, and threads the resulting <code>RobotResult</code> back into the pipeline. A <code>StandardError</code> is caught and turned into a <code>RobotResult</code> that is <code>failed?</code> rather than raised: <code>error</code> is <code>{ class:, message: }</code> and the text is <code>"Error: &lt;class&gt;: &lt;message&gt;"</code>.</p>
 <h4 id="runmessage-nil-network_memory-nil-memory-nil-robotresult"><code>run(message = nil, network_memory: nil, memory: nil, **) → RobotResult</code><a class="headerlink" href="#runmessage-nil-network_memory-nil-memory-nil-robotresult" title="Permanent link">&para;</a></h4>
 <p>Asks the human <code>message</code> and wraps the answer in a <code>RobotResult</code> — the contract that makes a <code>Cyborg</code> a valid <code>delegate</code>/pipeline target anywhere a <code>Robot</code> is. Attaches <code>network_memory</code> automatically when given, and sets the active memory's <code>current_writer</code> to this peer's name for the duration of the ask.</p>
 <h3 id="asking-the-human">Asking the Human<a class="headerlink" href="#asking-the-human" title="Permanent link">&para;</a></h3>
@@ -2525,7 +2525,7 @@
 <tbody>
 <tr>
 <td><code>RobotLab::RobotResult</code></td>
-<td>what <code>Cyborg#run</code>/<code>#call</code> return; <code>#reply</code> is the human's answer text</td>
+<td>what <code>Cyborg#run</code>/<code>#call</code> return; <code>#reply</code> is the human's answer text; <code>#failed?</code> and <code>#error</code> report a step that raised</td>
 </tr>
 <tr>
 <td><code>RobotLab::DelegationFuture</code></td>

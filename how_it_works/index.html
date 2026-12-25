@@ -25,7 +25,7 @@
       
       
       <link rel="icon" href="../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -55,7 +55,7 @@
       
     
     
-    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -1181,7 +1181,7 @@
 <h3 id="network-member-and-bus-contracts">Network Member and Bus Contracts<a class="headerlink" href="#network-member-and-bus-contracts" title="Permanent link">&para;</a></h3>
 <p><code>Cyborg</code> satisfies the same two contracts a <code>Robot</code> does, so a network (or another peer) never has to know which one it's talking to:</p>
 <ul>
-<li><strong>The <code>SimpleFlow</code> step contract</strong> — <code>#call(result)</code>. The network invokes this when a pipeline reaches the human's task; <code>Cyborg</code> extracts the incoming message and shared memory from the pipeline <code>Result</code> (<code>extract_run_context</code>), calls its own <code>#run</code>, and threads a <code>RobotResult</code> back into the pipeline the same way a robot's step would (<code>result.with_context(name, robot_result).continue(robot_result)</code>). Any exception is caught and turned into an error-shaped <code>RobotResult</code> rather than raising through the pipeline.</li>
+<li><strong>The <code>SimpleFlow</code> step contract</strong> — <code>#call(result)</code>. The network invokes this when a pipeline reaches the human's task; <code>Cyborg</code> extracts the incoming message and shared memory from the pipeline <code>Result</code> (<code>extract_run_context</code>), calls its own <code>#run</code>, and threads a <code>RobotResult</code> back into the pipeline the same way a robot's step would (<code>result.with_context(name, robot_result).continue(robot_result)</code>). A <code>StandardError</code> is caught and turned into a <code>RobotResult</code> that is <code>failed?</code>, with the class name and message in <code>error</code>, rather than raising through the pipeline.</li>
 <li><strong>The <code>#run</code> contract</strong> — <code>run(message = nil, network_memory: nil, memory: nil, **)</code>. This is what makes a <code>Cyborg</code> a valid <code>delegate</code>/pipeline target anywhere a <code>Robot</code> is: it asks the human the given message (via <code>#ask</code>) and wraps the answer in a <code>RobotResult</code>, so <code>result.reply</code> works identically regardless of which kind of peer produced it.</li>
 </ul>
 <p><code>Cyborg</code> also <strong>includes <code>RobotLab::Robot::BusMessaging</code> verbatim</strong> — the same module <code>Robot</code> uses for <code>send_message</code>/<code>send_reply</code>/<code>on_message</code>/<code>spawn</code>/bus-poller wiring. This is why a robot and a human are wire-compatible peers on the same <code>TypedBus</code>: there is only one implementation of "how a member talks on the bus," shared by both.</p>

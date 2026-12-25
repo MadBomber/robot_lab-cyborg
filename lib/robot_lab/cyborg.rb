@@ -121,6 +121,10 @@ module RobotLab
     # the human; the human performs the step and the result flows downstream just
     # like any robot's RobotResult.
     #
+    # As with a robot, a StandardError does not stop the pipeline: the result is
+    # failed?, with the error's class and message in RobotResult#error and
+    # "Error: <class>: <message>" as its text.
+    #
     # @param result [SimpleFlow::Result] incoming pipeline result
     # @return [SimpleFlow::Result]
     def call(result)
@@ -133,7 +137,7 @@ module RobotLab
         .with_context(@name.to_sym, robot_result)
         .continue(robot_result)
     rescue StandardError => e
-      error_result = build_result("Error: #{e.class}: #{e.message}")
+      error_result = build_result("Error: #{e.class}: #{e.message}", error: e)
       result
         .with_context(@name.to_sym, error_result)
         .continue(error_result)
@@ -517,11 +521,12 @@ module RobotLab
     end
 
     # Build a RobotResult from the human's text, shaped exactly like a robot's
-    # so `result.reply` works and downstream steps can't tell the difference.
-    def build_result(text)
+    # so `result.reply` works and downstream steps can't tell the difference. +error+ marks it failed?.
+    def build_result(text, error: nil)
       RobotResult.new(
         robot_name: @name,
-        output: [TextMessage.new(role: "assistant", content: text.to_s)]
+        output: [TextMessage.new(role: "assistant", content: text.to_s)],
+        error: error
       )
     end
 

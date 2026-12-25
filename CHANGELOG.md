@@ -7,9 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **A failed network step is marked as failed.** When `Cyborg#call` rescues an error, the
+  `RobotResult` it returns is `failed?` and carries the error's class name and message in
+  `error`, as a robot's does. The `"Error: ..."` text is unchanged. (MadBomber/robot_lab#127)
+
 ### Changed
 
-- Requires `robot_lab` 0.6.3 or newer (adds the `RobotLab::Delegate` tool and binds each tool in a robot's `local_tools` to that robot on every run).
+- Requires `robot_lab` 0.7.0 or newer (adds `RobotResult#error` and `RobotResult#failed?`; 0.6.3 added the `RobotLab::Delegate` tool and binds each tool in a robot's `local_tools` to that robot on every run).
 
 ### Fixed
 - **A failed inbound task is logged with RobotLab's logger.** It was printed with

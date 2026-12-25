@@ -49,6 +49,38 @@ module RobotLab
       assert_equal "done", result.context[:second].reply
     end
 
+    # Reaching this human always fails.
+    class BrokenChannel < Scripted
+      def deliver(_message) = raise(IOError, "terminal closed")
+    end
+
+    def test_a_failed_step_is_marked_failed_and_the_network_continues
+      broken = RobotLab::Cyborg.new(name: "broken", channel: BrokenChannel.new([]))
+      second = RobotLab::Cyborg.new(name: "second", channel: Scripted.new(["done"]))
+
+      network = RobotLab.create_network(name: "chain") do
+        task :broken, broken, depends_on: :none
+        task :second, second, depends_on: [:broken]
+      end
+      result = network.run(message: "start")
+
+      failure = result.context[:broken]
+      assert_predicate failure, :failed?
+      assert_equal({ class: "IOError", message: "terminal closed" }, failure.error)
+      assert_equal "Error: IOError: terminal closed", failure.reply
+      assert_equal "done", result.value.reply
+    end
+
+    def test_an_answer_that_starts_with_error_is_not_failed
+      cyborg = RobotLab::Cyborg.new(name: "human", channel: Scripted.new(["Error: that is not a plan"]))
+
+      network = RobotLab.create_network(name: "release") do
+        task :human, cyborg, depends_on: :none
+      end
+
+      refute_predicate network.run(message: "Plan?").value, :failed?
+    end
+
     def test_peers_share_network_memory
       mem   = RobotLab::Memory.new
       alice = RobotLab::Cyborg.new(name: "alice", channel: Scripted.new(["ok"]))

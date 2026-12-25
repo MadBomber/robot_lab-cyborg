@@ -39,7 +39,7 @@ A `Cyborg` reuses `RobotLab::Robot::BusMessaging` verbatim, so its bus behavior 
 | **Presence** | `online!` / `away!` / `offline!` / `available?` |
 | **Multi-peer chat** | `Conversation` — `@mention` addressing, no-mention broadcast |
 | **Typed answers** | `ask`, `ask_int`, `ask_confirm`, `ask(validate:, retries:)` |
-| **Dependency** | `robot_lab ~> 0.6` |
+| **Dependency** | `robot_lab ~> 0.7` |
 
 ## Why a Cyborg, Not Just a Human-Shaped Robot?
 

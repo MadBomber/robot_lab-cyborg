@@ -41,7 +41,7 @@ dewayne = RobotLab::Cyborg.new(name: "dewayne", bus: bus, ask_timeout: 30)
 
 #### `call(result) → SimpleFlow::Result`
 
-The `SimpleFlow` step contract — invoked by the network when a pipeline reaches this peer's task. Extracts the message and shared memory from `result`, calls `#run`, and threads the resulting `RobotResult` back into the pipeline. Exceptions are caught and turned into an error-shaped `RobotResult` rather than raised.
+The `SimpleFlow` step contract — invoked by the network when a pipeline reaches this peer's task. Extracts the message and shared memory from `result`, calls `#run`, and threads the resulting `RobotResult` back into the pipeline. A `StandardError` is caught and turned into a `RobotResult` that is `failed?` rather than raised: `error` is `{ class:, message: }` and the text is `"Error: <class>: <message>"`.
 
 #### `run(message = nil, network_memory: nil, memory: nil, **) → RobotResult`
 
@@ -312,7 +312,7 @@ Used throughout this gem's public API but defined in core `robot_lab` — see th
 
 | Class | Relevance here |
 |---|---|
-| `RobotLab::RobotResult` | what `Cyborg#run`/`#call` return; `#reply` is the human's answer text |
+| `RobotLab::RobotResult` | what `Cyborg#run`/`#call` return; `#reply` is the human's answer text; `#failed?` and `#error` report a step that raised |
 | `RobotLab::DelegationFuture` | returned by `delegate(async: true)`; `DelegationFuture::DelegationTimeout` on a `value(timeout:)` expiry |
 | `RobotLab::Robot::BusMessaging` | mixed into `Cyborg` for bus send/receive; see the caveat above about `on_message`/`respond_to_tasks`/`serve` |
 | `RobotLab::Memory` | `remember`/`recall`'s backing store; `#current_writer=` is what `#remember` sets around a write, and `#run` sets while the human is being asked (both via the private `with_writer`) |

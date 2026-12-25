@@ -3,7 +3,7 @@
 ## Prerequisites
 
 - Ruby 4.0.9+ (per the gemspec's `required_ruby_version`)
-- `robot_lab` `~> 0.6` (per the gemspec) — `robot_lab-cyborg` needs the `respond_to_tasks`/`serve` and shared bus-mutex additions to `RobotLab::Robot::BusMessaging`, and `RobotLab::Memory#current_writer=`.
+- `robot_lab` `~> 0.7` (per the gemspec) — `robot_lab-cyborg` needs `RobotLab::RobotResult#error`, the `respond_to_tasks`/`serve` and shared bus-mutex additions to `RobotLab::Robot::BusMessaging`, and `RobotLab::Memory#current_writer=`.
 - `require "robot_lab/cyborg"` loads `robot_lab` itself first (`Cyborg` includes `RobotLab::Robot::BusMessaging` and calls `RobotLab.register_extension`, both of which must already be defined), so the explicit `require "robot_lab"` in the snippets below is optional.
 
 ## Installation
@@ -66,6 +66,13 @@ result.value.reply   # => the human's answer, same shape as a robot's RobotResul
 ```
 
 When the pipeline reaches the human's task, the network calls `dewayne.call(pipeline_result)`, which extracts the incoming message, calls `dewayne.ask(message)`, and wraps the answer in a `RobotResult` so downstream steps can't tell a human answered instead of a robot.
+
+If asking the human raises (a closed channel, say), the network keeps going and that step's result is `failed?`:
+
+```ruby
+approval = result.context[:dewayne]
+puts "No sign-off: #{approval.error[:message]}" if approval.failed?
+```
 
 ## Peers Messaging Over a Shared Bus
 
